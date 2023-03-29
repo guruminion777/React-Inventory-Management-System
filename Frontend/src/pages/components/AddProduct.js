@@ -2,20 +2,19 @@ import { Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { PlusIcon } from "@heroicons/react/24/outline";
 
-export default function AddProduct() {
+export default function AddProduct({addProductModalSetting}) {
   const [product, setProduct] = useState({
     name: "",
     manufacturer: "",
     quantity: "",
     price: "",
-    category: "",
     description: "",
   });
   console.log("Product: ", product);
   const [open, setOpen] = useState(true);
   const cancelButtonRef = useRef(null);
 
-  const updateProduct = (key, value) => {
+  const handleInputChange = (key, value) => {
     console.log(key);
     setProduct({ ...product, [key]: value });
   };
@@ -30,7 +29,7 @@ export default function AddProduct() {
     })
       .then((result) => {
         alert("Product ADDED");
-        setOpen(false);
+        addProductModalSetting();
       })
       .catch((err) => console.log(err));
   };
@@ -98,7 +97,7 @@ export default function AddProduct() {
                               id="name"
                               value={product.name}
                               onChange={(e) =>
-                                updateProduct(e.target.name, e.target.value)
+                                handleInputChange(e.target.name, e.target.value)
                               }
                               class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                               placeholder="Ex. Apple iMac 27&ldquo;"
@@ -117,7 +116,7 @@ export default function AddProduct() {
                               id="manufacturer"
                               value={product.manufacturer}
                               onChange={(e) =>
-                                updateProduct(e.target.name, e.target.value)
+                                handleInputChange(e.target.name, e.target.value)
                               }
                               class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                               placeholder="Ex. Apple"
@@ -136,11 +135,13 @@ export default function AddProduct() {
                               id="price"
                               value={product.price}
                               onChange={(e) =>
-                                updateProduct(e.target.name, e.target.value)
+                                handleInputChange(e.target.name, e.target.value)
                               }
                               class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                               placeholder="$299"
                             />
+                          </div>
+                          <div>
                             <label
                               for="quantity"
                               class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
@@ -153,40 +154,13 @@ export default function AddProduct() {
                               id="quantity"
                               value={product.quantity}
                               onChange={(e) =>
-                                updateProduct(e.target.name, e.target.value)
+                                handleInputChange(e.target.name, e.target.value)
                               }
                               class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                               placeholder="0 - 999"
                             />
                           </div>
-                          <div>
-                            <label
-                              for="category"
-                              class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
-                            >
-                              Category
-                            </label>
-                            <select
-                              id="category"
-                              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                              onChange={(e) =>
-                                setProduct({
-                                  ...product,
-                                  category: e.target.value,
-                                })
-                              }
-                            >
-                              <option selected="" value="Electronics">
-                                Electronics
-                              </option>
-                              <option value="TV">TV/Monitors</option>
-                              <option value="PC">PC</option>
-                              <option value="Gaming Console">
-                                Gaming/Console
-                              </option>
-                              <option value="Phones">Phones</option>
-                            </select>
-                          </div>
+
                           <div class="sm:col-span-2">
                             <label
                               for="description"
@@ -202,7 +176,7 @@ export default function AddProduct() {
                               placeholder="Write a description..."
                               value={product.description}
                               onChange={(e) =>
-                                updateProduct(e.target.name, e.target.value)
+                                handleInputChange(e.target.name, e.target.value)
                               }
                             >
                               Standard glass, 3.8GHz 8-core 10th-generation
@@ -254,7 +228,7 @@ export default function AddProduct() {
                   <button
                     type="button"
                     className="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto"
-                    onClick={() => setOpen(false)}
+                    onClick={() => addProductModalSetting()}
                     ref={cancelButtonRef}
                   >
                     Cancel
