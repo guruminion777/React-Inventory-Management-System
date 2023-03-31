@@ -2,18 +2,29 @@ import React, { useState, useEffect } from "react";
 import AddSale from "./components/AddSale";
 
 function Sales() {
-  const [showProductModal, setShowProductModal] = useState(false);
+  const [showSaleModal, setShowSaleModal] = useState(false);
+  const [sales, setAllSalesData] = useState([]);
   const [products, setAllProducts] = useState([]);
   const [stores, setAllStores] = useState([]);
   const [updatePage, setUpdatePage] = useState(true);
-  console.log("Modal: ", showProductModal);
   console.log("UPDATE:: ", updatePage);
-
+  console.log("SALES:: ", sales);
 
   useEffect(() => {
+    fetchSalesData();
     fetchProductsData();
     fetchStoresData();
   }, [updatePage]);
+
+  // Fetching Data of All Sales
+  const fetchSalesData = () => {
+    fetch("http://localhost:4000/api/sales/get")
+      .then((response) => response.json())
+      .then((data) => {
+        setAllSalesData(data);
+      })
+      .catch((err) => console.log(err));
+  };
 
   // Fetching Data of All Products
   const fetchProductsData = () => {
@@ -34,26 +45,32 @@ function Sales() {
       });
   };
 
-  // Modal for Product ADD
-  const addProductModalSetting = () => {
-    setShowProductModal(!showProductModal);
+  // Modal for Sale Add
+  const addSaleModalSetting = () => {
+    setShowSaleModal(!showSaleModal);
+  };
+
+  // Handle Page Update
+  const handlePageUpdate = () => {
+    setUpdatePage(!updatePage);
   };
 
   return (
     <div className="col-span-12 lg:col-span-10  flex justify-center">
       <div className=" flex flex-col gap-5 w-11/12">
-        {showProductModal && (
+        {showSaleModal && (
           <AddSale
-            addProductModalSetting={addProductModalSetting}
+            addSaleModalSetting={addSaleModalSetting}
             products={products}
             stores={stores}
+            handlePageUpdate={handlePageUpdate}
           />
         )}
         {/* Table  */}
         <div class="overflow-x-auto rounded-lg border bg-white border-gray-200 ">
           <div className="flex justify-between pt-5 pb-3 px-3">
             <div className="flex gap-4 justify-center items-center ">
-              <span className="font-bold">Products</span>
+              <span className="font-bold">Sales</span>
               <div className="flex justify-center items-center px-2 border-2 rounded-md ">
                 <img
                   className="w-5 h-5"
@@ -69,7 +86,7 @@ function Sales() {
             <div className="flex gap-4">
               <button
                 class="bg-blue-500 hover:bg-blue-700 text-white font-bold p-2 text-xs  rounded"
-                onClick={addProductModalSetting}
+                onClick={addSaleModalSetting}
               >
                 {/* <Link to="/inventory/add-product">Add Product</Link> */}
                 Add Sales
@@ -80,47 +97,41 @@ function Sales() {
             <thead>
               <tr>
                 <th class="whitespace-nowrap px-4 py-2 text-left font-medium text-gray-900">
-                  Products
+                  Product Name
                 </th>
                 <th class="whitespace-nowrap px-4 py-2 text-left font-medium text-gray-900">
-                  Manufacturer
+                  Store Name
                 </th>
                 <th class="whitespace-nowrap px-4 py-2 text-left font-medium text-gray-900">
-                  Buying Price
+                  Stock Sold
                 </th>
                 <th class="whitespace-nowrap px-4 py-2 text-left font-medium text-gray-900">
-                  Quantity
+                  Sales Date
                 </th>
                 <th class="whitespace-nowrap px-4 py-2 text-left font-medium text-gray-900">
-                  Expiry Date
-                </th>
-                <th class="whitespace-nowrap px-4 py-2 text-left font-medium text-gray-900">
-                  Availibility
+                  Total Sale Amount
                 </th>
               </tr>
             </thead>
 
             <tbody class="divide-y divide-gray-200">
-              {products.map((element, index) => {
+              {sales.map((element, index) => {
                 return (
-                  <tr>
+                  <tr key={element._id}>
                     <td class="whitespace-nowrap px-4 py-2  text-gray-900">
-                      {element.name}
+                      {element.ProductID?.name}
                     </td>
                     <td class="whitespace-nowrap px-4 py-2 text-gray-700">
-                      {element.manufacturer}
+                      {element.StoreID?.name}
                     </td>
                     <td class="whitespace-nowrap px-4 py-2 text-gray-700">
-                      {element.price}
+                      {element.StockSold}
                     </td>
                     <td class="whitespace-nowrap px-4 py-2 text-gray-700">
-                      {element.quantity}
+                      {element.SaleDate}
                     </td>
                     <td class="whitespace-nowrap px-4 py-2 text-gray-700">
-                      11/04/2023
-                    </td>
-                    <td class="whitespace-nowrap px-4 py-2 text-gray-700">
-                      In Stock
+                      ${element.TotalSaleAmount}
                     </td>
                   </tr>
                 );
